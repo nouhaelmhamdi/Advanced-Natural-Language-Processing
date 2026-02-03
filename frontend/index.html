@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Démo de Génération de Texte GPT</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="grid-background"></div>
+    <div class="particles"></div>
+    <div class="container">
+        <header>
+            <h1>GPT-style Transformers</h1>
+            <p>Comparaison des Stratégies de Décodage</p>
+        </header>
+
+        <main>
+            <div class="prompt-section">
+                <label for="prompt-input">Entrez un début de phrase (prompt) :</label>
+                <textarea id="prompt-input" rows="4" placeholder="Ex: La théorie de la relativité a été..."></textarea>
+            </div>
+
+            <div class="settings">
+                <div class="strategy-selector">
+                    <label for="strategy">Stratégie de décodage :</label>
+                    <select id="strategy">
+                        <option value="greedy">Greedy Search</option>
+                        <option value="top-k">Top-K Sampling</option>
+                        <option value="top-p" selected>Top-P (Nucleus) Sampling</option>
+                    </select>
+                </div>
+
+                <div class="parameters">
+                    <!-- Paramètres pour Top-K -->
+                    <div class="param-control" id="top-k-control">
+                        <label for="top-k">Top-K (k) : <span id="top-k-value">50</span></label>
+                        <input type="range" id="top-k" min="1" max="100" value="50">
+                    </div>
+                    <!-- Paramètres pour Top-P -->
+                    <div class="param-control" id="top-p-control">
+                        <label for="top-p">Top-P (p) : <span id="top-p-value">0.92</span></label>
+                        <input type="range" id="top-p" min="0.01" max="1.0" step="0.01" value="0.92">
+                    </div>
+                    <!-- Paramètres pour la Température -->
+                    <div class="param-control" id="temperature-control">
+                        <label for="temperature">Température : <span id="temperature-value">1.0</span></label>
+                        <input type="range" id="temperature" min="0.1" max="2.0" step="0.1" value="1.0">
+                    </div>
+                </div>
+            </div>
+
+            <button id="generate-btn">Générer le texte</button>
+
+            <div class="result-section">
+                <h2>Résultat :</h2>
+                <div id="loading-spinner" class="spinner" style="display: none;"></div>
+                <div id="result-output" class="result-box">
+                    <span class="prompt-display"></span><span class="generated-display"></span>
+                </div>
+                <div id="error-message" class="error"></div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

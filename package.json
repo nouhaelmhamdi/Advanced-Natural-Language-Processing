@@ -1,0 +1,15 @@
+{
+  "name": "demo-gpt",
+  "version": "1.0.0",
+  "description": "GPT-style Transformers Demo - Text Generation using Decoding Strategies",
+  "scripts": {
+    "dev": "concurrently \"pnpm run backend\" \"pnpm run frontend\"",
+    "backend": "cd backend && python app.py",
+    "frontend": "cd frontend && npx serve -l 3000",
+    "install:python": "pip install flask flask-cors torch transformers"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "serve": "^14.2.1"
+  }
+}

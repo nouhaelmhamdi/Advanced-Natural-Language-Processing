@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GPT From Scratch - Presentation</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap');
+        @import url('https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #0d1117;
+            color: #e6edf3;
+            overflow: hidden;
+            font-size: 14px;
+        }
+
+        .slide {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            padding: 30px 50px 70px 50px;
+            background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top gradient bar */
+        .slide::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #58a6ff, #3fb950, #58a6ff);
+        }
+
+        .slide-number {
+            position: absolute;
+            bottom: 55px;
+            right: 30px;
+            font-size: 12px;
+            color: rgba(255,255,255,0.3);
+            font-family: 'Fira Code', monospace;
+        }
+
+        h1 {
+            font-size: 2.2em;
+            font-weight: 700;
+            color: #58a6ff;
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 1.6em;
+            font-weight: 600;
+            color: #58a6ff;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(88, 166, 255, 0.3);
+        }
+
+        h3 {
+            font-size: 1.1em;
+            color: #3fb950;
+            margin: 15px 0 10px 0;
+            font-weight: 600;
+        }
+
+        h4 {
+            font-size: 1em;
+            color: #58a6ff;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        p, li {
+            font-size: 0.95em;
+            line-height: 1.6;
+            color: rgba(230, 237, 243, 0.9);
+        }
+
+        ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        li {
+            padding: 6px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        li::before {
+            content: '>';
+            position: absolute;
+            left: 0;
+            color: #3fb950;
+            font-family: 'Fira Code', monospace;
+            font-weight: bold;
+        }
+
+        .highlight {
+            color: #3fb950;
+            font-weight: 600;
+        }
+
+        .code {
+            font-family: 'Fira Code', monospace;
+            background: rgba(88, 166, 255, 0.1);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            color: #79c0ff;
+        }
+
+        /* Title slide */
+        .title-slide {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .title-slide h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #58a6ff, #3fb950);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .title-slide .subtitle {
+            font-size: 1.3em;
+            color: rgba(255,255,255,0.7);
+            margin-bottom: 30px;
+        }
+
+        .title-slide .info {
+            font-size: 1em;
+            color: rgba(255,255,255,0.5);
+        }
+
+        /* Layout helpers */
+        .content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .two-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            flex: 1;
+        }
+
+        .three-columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 25px;
+            flex: 1;
+        }
+
+        .column {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Boxes */
+        .box {
+            background: rgba(88, 166, 255, 0.05);
+            border: 1px solid rgba(88, 166, 255, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 8px 0;
+        }
+
+        .box.green {
+            background: rgba(63, 185, 80, 0.05);
+            border-color: rgba(63, 185, 80, 0.2);
+        }
+
+        .box.warning {
+            background: rgba(210, 153, 34, 0.05);
+            border-color: rgba(210, 153, 34, 0.2);
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+
+        th, td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(88, 166, 255, 0.15);
+        }
+
+        th {
+            background: rgba(88, 166, 255, 0.1);
+            color: #58a6ff;
+            font-weight: 600;
+            font-size: 0.85em;
+        }
+
+        /* Diagrams */
+        .diagram {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 15px;
+        }
+
+        .diagram-h {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .d-block {
+            background: linear-gradient(135deg, rgba(88, 166, 255, 0.15), rgba(88, 166, 255, 0.05));
+            border: 1px solid rgba(88, 166, 255, 0.4);
+            border-radius: 6px;
+            padding: 10px 20px;
+            text-align: center;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+
+        .d-block.green {
+            background: linear-gradient(135deg, rgba(63, 185, 80, 0.15), rgba(63, 185, 80, 0.05));
+            border-color: rgba(63, 185, 80, 0.4);
+        }
+
+        .d-block.orange {
+            background: linear-gradient(135deg, rgba(210, 153, 34, 0.15), rgba(210, 153, 34, 0.05));
+            border-color: rgba(210, 153, 34, 0.4);
+        }
+
+        .d-arrow {
+            color: #58a6ff;
+            font-size: 1.2em;
+        }
+
+        .d-arrow-down::after {
+            content: '↓';
+        }
+
+        .d-arrow-right::after {
+            content: '→';
+        }
+
+        /* Formula - LaTeX style */
+        .formula {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-family: 'KaTeX_Math', 'Times New Roman', 'Latin Modern Math', Georgia, serif;
+            font-size: 1.15em;
+            font-style: italic;
+            text-align: center;
+            margin: 12px 0;
+            border-left: 4px solid #58a6ff;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .formula b, .formula strong {
+            font-style: normal;
+            font-weight: 600;
+        }
+
+        .formula em {
+            font-style: italic;
+        }
+
+        .formula sub, .formula sup {
+            font-size: 0.7em;
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(88, 166, 255, 0.05);
+            border: 1px solid rgba(88, 166, 255, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            height: 100%;
+        }
+
+        .card h4 {
+            margin-bottom: 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(88, 166, 255, 0.2);
+        }
+
+        /* Stats grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: rgba(88, 166, 255, 0.05);
+            border-radius: 8px;
+            border: 1px solid rgba(88, 166, 255, 0.15);
+        }
+
+        .stat-item .number {
+            font-size: 2em;
+            font-weight: 700;
+            color: #58a6ff;
+            line-height: 1;
+        }
+
+        .stat-item .label {
+            font-size: 0.8em;
+            color: rgba(255,255,255,0.6);
+            margin-top: 5px;
+        }
+
+        /* Graph placeholder */
+        .graph {
+            background: rgba(0,0,0,0.2);
+            border: 1px solid rgba(88, 166, 255, 0.2);
+            border-radius: 8px;
+            padding: 15px;
+            position: relative;
+            flex: 1;
+            min-height: 150px;
+        }
+
+        .graph-title {
+            font-size: 0.8em;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 10px;
+        }
+
+        /* SVG Graph styles */
+        .graph svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .graph-line {
+            fill: none;
+            stroke: #58a6ff;
+            stroke-width: 2;
+        }
+
+        .graph-line.green {
+            stroke: #3fb950;
+        }
+
+        .graph-area {
+            fill: url(#blueGradient);
+        }
+
+        .graph-grid {
+            stroke: rgba(255,255,255,0.1);
+            stroke-width: 1;
+        }
+
+        .graph-axis {
+            stroke: rgba(255,255,255,0.3);
+            stroke-width: 1;
+        }
+
+        .graph-label {
+            fill: rgba(255,255,255,0.5);
+            font-size: 10px;
+            font-family: 'Fira Code', monospace;
+        }
+
+        /* Attention visualization */
+        .attention-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 3px;
+            max-width: 200px;
+            margin: 10px auto;
+        }
+
+        .attention-cell {
+            aspect-ratio: 1;
+            border-radius: 2px;
+        }
+
+        /* Navigation */
+        .nav-buttons {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: rgba(88, 166, 255, 0.1);
+            border: 1px solid rgba(88, 166, 255, 0.3);
+            color: #58a6ff;
+            padding: 8px 25px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .nav-btn:hover {
+            background: #58a6ff;
+            color: #0d1117;
+        }
+
+        /* Progress bar */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: #3fb950;
+            transition: width 0.3s;
+            z-index: 101;
+        }
+
+        /* Code block */
+        .code-block {
+            background: #0d1117;
+            border: 1px solid rgba(88, 166, 255, 0.2);
+            border-radius: 6px;
+            padding: 12px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8em;
+            overflow-x: auto;
+            margin: 8px 0;
+            white-space: pre;
+            line-height: 1.5;
+        }
+
+        .code-block .keyword { color: #ff7b72; }
+        .code-block .function { color: #d2a8ff; }
+        .code-block .string { color: #a5d6ff; }
+        .code-block .comment { color: #8b949e; }
+
+        /* Comparison */
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        .comparison-item {
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .comparison-item.good {
+            background: rgba(63, 185, 80, 0.1);
+            border: 1px solid rgba(63, 185, 80, 0.3);
+        }
+
+        .comparison-item.medium {
+            background: rgba(210, 153, 34, 0.1);
+            border: 1px solid rgba(210, 153, 34, 0.3);
+        }
+
+        .comparison-item.bad {
+            background: rgba(248, 81, 73, 0.1);
+            border: 1px solid rgba(248, 81, 73, 0.3);
+        }
+
+        /* Architecture layers */
+        .layer-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .layer {
+            padding: 8px 30px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            text-align: center;
+            min-width: 180px;
+        }
+
+        .layer.input { background: rgba(139, 148, 158, 0.2); border: 1px solid rgba(139, 148, 158, 0.4); }
+        .layer.embed { background: rgba(210, 153, 34, 0.2); border: 1px solid rgba(210, 153, 34, 0.4); }
+        .layer.transformer { background: rgba(88, 166, 255, 0.2); border: 1px solid rgba(88, 166, 255, 0.4); }
+        .layer.norm { background: rgba(63, 185, 80, 0.2); border: 1px solid rgba(63, 185, 80, 0.4); }
+        .layer.output { background: rgba(248, 81, 73, 0.2); border: 1px solid rgba(248, 81, 73, 0.4); }
+
+        .multiply { font-size: 0.7em; color: rgba(255,255,255,0.5); }
+
+        /* University header */
+        .university-header {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+        }
+
+        .university-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .university-logo img {
+            width: 80px;
+            height: auto;
+            border-radius: 5px;
+        }
+
+        .university-info {
+            text-align: right;
+            font-size: 0.75em;
+            color: rgba(255,255,255,0.7);
+            line-height: 1.5;
+        }
+
+        .university-info .uni-name {
+            font-weight: 600;
+            color: #58a6ff;
+            font-size: 1.1em;
+        }
+
+        /* Title slide authors */
+        .authors {
+            margin-top: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .authors .names {
+            font-size: 1.1em;
+            color: rgba(255,255,255,0.9);
+            font-weight: 500;
+        }
+
+        .authors .supervisor {
+            font-size: 0.95em;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .authors .supervisor span {
+            color: #3fb950;
+            font-weight: 600;
+        }
+
+        .academic-year {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.9em;
+            color: rgba(255,255,255,0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-bar" id="progress"></div>
+
+    <!-- Slide 1: Title -->
+    <div class="slide title-slide active">
+        <div class="university-header">
+            <div class="university-logo">
+                <img src="logo-fst.png" alt="Logo FST" style="width: 100px; height: auto; border-radius: 8px;">
+            </div>
+            <div class="university-info">
+                <div class="uni-name">Universite Abdelmalek Essaadi</div>
+                <div>Faculte des Sciences - Tetouan</div>
+                <div>Master Machine Learning & Artificial Intelligence</div>
+            </div>
+        </div>
+
+        <h1>GPT FROM SCRATCH</h1>
+        <p class="subtitle">Implementation complete d'un modele de langage Transformer</p>
+        <p class="info">Projet NLP Avance</p>
+
+        <div class="authors">
+            <div class="names">
+                <strong>Nouha El Mhamdi</strong> &bull; <strong>Amina Souissi</strong> &bull; <strong>Hafssa Anebarou</strong>
+            </div>
+            <div class="supervisor">
+                Encadre par: <span>Prof. Fidae Harchli</span>
+            </div>
+        </div>
+
+        <div class="academic-year">Annee universitaire 2025-2026</div>
+        <div class="slide-number">1 / 17</div>
+    </div>
+
+    <!-- Slide 2: Plan -->
+    <div class="slide">
+        <h2>Plan de la Presentation</h2>
+        <div class="content">
+            <div class="two-columns">
+                <div class="column">
+                    <div class="box">
+                        <h4>Partie 1: Theorie</h4>
+                        <ul>
+                            <li>Introduction aux LLM</li>
+                            <li>Architecture Transformer</li>
+                            <li>Mecanisme d'Attention</li>
+                            <li>Tokenization BPE</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="column">
+                    <div class="box green">
+                        <h4>Partie 2: Implementation</h4>
+                        <ul>
+                            <li>Structure du code</li>
+                            <li>Entrainement</li>
+                            <li>Strategies de decodage</li>
+                            <li>Resultats & Demo</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">2 / 17</div>
+    </div>
+
+    <!-- Slide 3: Introduction LLM -->
+    <div class="slide">
+        <h2>Introduction aux Large Language Models</h2>
+        <div class="content">
+            <div class="two-columns">
+                <div class="column">
+                    <h3>Qu'est-ce qu'un LLM ?</h3>
+                    <ul>
+                        <li>Modele de <span class="highlight">langage probabiliste</span></li>
+                        <li>Predit le prochain token</li>
+                        <li>Entraine sur des milliards de mots</li>
+                        <li>Capable de comprendre le contexte</li>
+                    </ul>
+                    <h3>Evolution</h3>
+                    <ul>
+                        <li>N-grams → RNN → LSTM → Transformer</li>
+                        <li>GPT-1 (2018) → GPT-4 (2023)</li>
+                    </ul>
+                </div>
+                <div class="column">
+                    <div class="graph">
+                        <div class="graph-title">Evolution des parametres (log scale)</div>
+                        <svg viewBox="0 0 300 150">
+                            <defs>
+                                <linearGradient id="blueGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#58a6ff;stop-opacity:0.3" />
+                                    <stop offset="100%" style="stop-color:#58a6ff;stop-opacity:0" />
+                                </linearGradient>
+                            </defs>
+                            <!-- Grid -->
+                            <line x1="40" y1="20" x2="40" y2="120" class="graph-axis"/>
+                            <line x1="40" y1="120" x2="280" y2="120" class="graph-axis"/>
+                            <!-- Data points and line -->
+                            <path d="M50,110 L100,100 L150,80 L200,50 L250,20" class="graph-line"/>
+                            <circle cx="50" cy="110" r="4" fill="#58a6ff"/>
+                            <circle cx="100" cy="100" r="4" fill="#58a6ff"/>
+                            <circle cx="150" cy="80" r="4" fill="#58a6ff"/>
+                            <circle cx="200" cy="50" r="4" fill="#58a6ff"/>
+                            <circle cx="250" cy="20" r="4" fill="#58a6ff"/>
+                            <!-- Labels -->
+                            <text x="50" y="135" class="graph-label">GPT-1</text>
+                            <text x="95" y="135" class="graph-label">GPT-2</text>
+                            <text x="145" y="135" class="graph-label">GPT-3</text>
+                            <text x="192" y="135" class="graph-label">GPT-3.5</text>
+                            <text x="245" y="135" class="graph-label">GPT-4</text>
+                            <text x="5" y="115" class="graph-label">117M</text>
+                            <text x="5" y="85" class="graph-label">1.5B</text>
+                            <text x="5" y="55" class="graph-label">175B</text>
+                            <text x="5" y="25" class="graph-label">1.7T</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">3 / 17</div>
+    </div>
+
+    <!-- Slide 4: Objectifs -->
+    <div class="slide">
+        <h2>Objectifs du Projet</h2>
+        <div class="content">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="number">100%</div>
+                    <div class="label">From Scratch</div>
+                </div>
+                <div class="stat-item">
+                    <div class="number">13.82M</div>
+                    <div class="label">Parametres</div>
+                </div>
+                <div class="stat-item">
+                    <div class="number">3</div>
+                    <div class="label">Strategies Decodage</div>
+                </div>
+            </div>
+            <div class="two-columns" style="margin-top: 15px;">
+                <div class="column">
+                    <div class="box">
+                        <h4>Objectifs Pedagogiques</h4>
+                        <ul>
+                            <li>Comprendre l'architecture Transformer</li>
+                            <li>Implementer l'attention causale</li>
+                            <li>Maitriser les strategies de decodage</li>
+                            <li>Creer un tokenizer BPE</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="column">
+                    <div class="box green">
+                        <h4>Livrables</h4>
+                        <ul>
+                            <li>Modele GPT fonctionnel</li>
+                            <li>API Flask pour inference</li>
+                            <li>Interface web interactive</li>
+                            <li>Documentation complete</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">4 / 17</div>
+    </div>
+
+    <!-- Slide 5: Architecture Overview -->
+    <div class="slide">
+        <h2>Architecture GPT - Vue d'ensemble</h2>
+        <div class="content">
+            <div class="two-columns">
+                <div class="column">
+                    <div class="layer-stack">
+                        <div class="layer output">Output Logits (vocab_size)</div>
+                        <span class="d-arrow d-arrow-down"></span>
+                        <div class="layer norm">Linear Head</div>
+                        <span class="d-arrow d-arrow-down"></span>
+                        <div class="layer norm">Layer Normalization</div>
+                        <span class="d-arrow d-arrow-down"></span>
+                        <div class="layer transformer">Transformer Block <span class="multiply">× N</span></div>
+                        <span class="d-arrow d-arrow-down"></span>
+                        <div class="layer embed">Dropout</div>
+                        <span class="d-arrow d-arrow-down"></span>
+                        <div class="layer embed">Token Emb + Position Emb</div>
+                        <span class="d-arrow d-arrow-down"></span>
+                        <div class="layer input">Input Tokens</div>
+                    </div>
+                </div>
+                <div class="column">
+                    <h3>Configuration du Modele</h3>
+                    <table>
+                        <tr><th>Parametre</th><th>Valeur</th></tr>
+                        <tr><td>Nombre de layers (N)</td><td>6</td></tr>
+                        <tr><td>Attention heads</td><td>6</td></tr>
+                        <tr><td>Embedding dimension</td><td>384</td></tr>
+                        <tr><td>FFN dimension</td><td>1536 (4×384)</td></tr>
+                        <tr><td>Context length</td><td>256 tokens</td></tr>
+                        <tr><td>Vocabulaire</td><td>8000 tokens</td></tr>
+                        <tr><td>Dropout</td><td>0.1</td></tr>
+                    </table>
+                    <div class="box" style="margin-top: 15px;">
+                        <p><strong>Total:</strong> <span class="highlight">13.82 millions</span> de parametres</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">5 / 17</div>
+    </div>
+
+    <!-- Slide 6: Transformer Block -->
+    <div class="slide">
+        <h2>Bloc Transformer - Detail</h2>
+        <div class="content">
+            <div class="two-columns">
+                <div class="column">
+                    <div class="diagram">
+                        <div class="d-block">Output</div>
+                        <span class="d-arrow d-arrow-down"></span>
+                        <div class="d-block green">Add & Layer Norm</div>
+                        <span class="d-arrow d-arrow-down"></span>
+                        <div class="d-block">Feed-Forward Network</div>
+                        <span class="d-arrow d-arrow-down"></span>
+                        <div class="d-block green">Add & Layer Norm</div>
+                        <span class="d-arrow d-arrow-down"></span>
+                        <div class="d-block">Multi-Head Attention</div>
+                        <span class="d-arrow d-arrow-down"></span>
+                        <div class="d-block">Input</div>
+                    </div>
+                </div>
+                <div class="column">
+                    <div class="box">
+                        <h4>Pre-LayerNorm (GPT-2 style)</h4>
+                        <p>La normalisation est appliquee <strong>avant</strong> chaque sous-couche, pas apres.</p>
+                        <div class="code-block">
+                            <span class="comment"># Pre-norm architecture</span><br>
+                            x = x + attn(<span class="function">LayerNorm</span>(x))<br>
+                            x = x + ffn(<span class="function">LayerNorm</span>(x))
+                        </div>
+                    </div>
+                    <div class="box">
+                        <h4>Connexions Residuelles</h4>
+                        <p>Permettent le flux du gradient et l'apprentissage profond.</p>
+                        <div class="formula">output = input + sublayer(input)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">6 / 17</div>
+    </div>
+
+    <!-- Slide 7: Attention Mechanism -->
+    <div class="slide">
+        <h2>Mecanisme d'Attention</h2>
+        <div class="content">
+            <div class="formula" style="font-size: 1.1em;">
+                <em>Attention</em>(<b>Q</b>, <b>K</b>, <b>V</b>) = softmax(<b>QK</b><sup>T</sup> / √<em>d<sub>k</sub></em>) · <b>V</b>
+            </div>
+            <div class="two-columns" style="margin-top: 15px;">
+                <div class="column">
+                    <h3>Scaled Dot-Product Attention</h3>
+                    <ul>
+                        <li><strong>Q</strong> (Query): Ce qu'on cherche</li>
+                        <li><strong>K</strong> (Key): Ce qu'on compare</li>
+                        <li><strong>V</strong> (Value): L'information a extraire</li>
+                        <li><strong>√d<sub>k</sub></strong>: Facteur de mise a l'echelle</li>
+                    </ul>
+                    <div class="box" style="margin-top: 10px;">
+                        <h4>Multi-Head Attention</h4>
+                        <p>6 tetes d'attention en parallele permettent de capturer differentes relations.</p>
+                    </div>
+                </div>
+                <div class="column">
+                    <h3>Masque Causal</h3>
+                    <p style="font-size: 0.85em; margin-bottom: 10px;">Empeche le modele de voir les tokens futurs:</p>
+                    <div class="attention-grid">
+                        <div class="attention-cell" style="background: rgba(88,166,255,0.8)"></div>
+                        <div class="attention-cell" style="background: rgba(0,0,0,0.5)"></div>
+                        <div class="attention-cell" style="background: rgba(0,0,0,0.5)"></div>
+                        <div class="attention-cell" style="background: rgba(0,0,0,0.5)"></div>
+                        <div class="attention-cell" style="background: rgba(0,0,0,0.5)"></div>
+                        <div class="attention-cell" style="background: rgba(0,0,0,0.5)"></div>
+                        <div class="attention-cell" style="background: rgba(88,166,255,0.6)"></div>
+                        <div class="attention-cell" style="background: rgba(88,166,255,0.8)"></div>
+                        <div class="attention-cell" style="background: rgba(0,0,0,0.5)"></div>
+                        <div class="attention-cell" style="background: rgba(0,0,0,0.5)"></div>
+                        <div class="attention-cell" style="background: rgba(0,0,0,0.5)"></div>
+                        <div class="attention-cell" style="background: rgba(0,0,0,0.5)"></div>
+                        <div class="attention-cell" style="background: rgba(88,166,255,0.4)"></div>
+                        <div class="attention-cell" style="background: rgba(88,166,255,0.5)"></div>
+                        <div class="attention-cell" style="background: rgba(88,166,255,0.9)"></div>
+                        <div class="attention-cell" style="background: rgba(0,0,0,0.5)"></div>
+                        <div class="attention-cell" style="background: rgba(0,0,0,0.5)"></div>
+                        <div class="attention-cell" style="background: rgba(0,0,0,0.5)"></div>
+                        <div class="attention-cell" style="background: rgba(88,166,255,0.3)"></div>
+                        <div class="attention-cell" style="background: rgba(88,166,255,0.4)"></div>
+                        <div class="attention-cell" style="background: rgba(88,166,255,0.5)"></div>
+                        <div class="attention-cell" style="background: rgba(88,166,255,0.8)"></div>
+                        <div class="attention-cell" style="background: rgba(0,0,0,0.5)"></div>
+                        <div class="attention-cell" style="background: rgba(0,0,0,0.5)"></div>
+                        <div class="attention-cell" style="background: rgba(88,166,255,0.2)"></div>
+                        <div class="attention-cell" style="background: rgba(88,166,255,0.3)"></div>
+                        <div class="attention-cell" style="background: rgba(88,166,255,0.4)"></div>
+                        <div class="attention-cell" style="background: rgba(88,166,255,0.6)"></div>
+                        <div class="attention-cell" style="background: rgba(88,166,255,0.9)"></div>
+                        <div class="attention-cell" style="background: rgba(0,0,0,0.5)"></div>
+                        <div class="attention-cell" style="background: rgba(88,166,255,0.2)"></div>
+                        <div class="attention-cell" style="background: rgba(88,166,255,0.2)"></div>
+                        <div class="attention-cell" style="background: rgba(88,166,255,0.3)"></div>
+                        <div class="attention-cell" style="background: rgba(88,166,255,0.5)"></div>
+                        <div class="attention-cell" style="background: rgba(88,166,255,0.7)"></div>
+                        <div class="attention-cell" style="background: rgba(88,166,255,0.9)"></div>
+                    </div>
+                    <p style="font-size: 0.75em; text-align: center; color: rgba(255,255,255,0.5);">Noir = masque (-∞) | Bleu = attention</p>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">7 / 17</div>
+    </div>
+
+    <!-- Slide 8: Feed-Forward Network -->
+    <div class="slide">
+        <h2>Feed-Forward Network & Embeddings</h2>
+        <div class="content">
+            <div class="two-columns">
+                <div class="column">
+                    <h3>Feed-Forward Network (FFN)</h3>
+                    <div class="formula"><em>FFN</em>(<b>x</b>) = GELU(<b>xW</b><sub>1</sub> + <b>b</b><sub>1</sub>)<b>W</b><sub>2</sub> + <b>b</b><sub>2</sub></div>
+                    <div class="box">
+                        <h4>Structure</h4>
+                        <ul>
+                            <li>Couche 1: 384 → 1536 (expansion ×4)</li>
+                            <li>Activation: GELU</li>
+                            <li>Couche 2: 1536 → 384 (projection)</li>
+                        </ul>
+                    </div>
+                    <div class="box">
+                        <h4>Activation GELU</h4>
+                        <p>Gaussian Error Linear Unit - plus douce que ReLU</p>
+                        <div class="formula" style="font-size: 0.9em;">GELU(<em>x</em>) = <em>x</em> · Φ(<em>x</em>)</div>
+                    </div>
+                </div>
+                <div class="column">
+                    <h3>Embeddings</h3>
+                    <div class="box">
+                        <h4>Token Embedding</h4>
+                        <p>Chaque token → vecteur de dimension 384</p>
+                        <p class="code">nn.Embedding(8000, 384)</p>
+                    </div>
+                    <div class="box">
+                        <h4>Position Embedding</h4>
+                        <p>Position dans la sequence → vecteur</p>
+                        <p class="code">nn.Embedding(256, 384)</p>
+                    </div>
+                    <div class="box green">
+                        <h4>Weight Tying</h4>
+                        <p>Les poids de l'embedding sont partages avec la tete de sortie (lm_head)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">8 / 17</div>
+    </div>
+
+    <!-- Slide 9: Tokenizer BPE -->
+    <div class="slide">
+        <h2>Tokenizer BPE (Byte Pair Encoding)</h2>
+        <div class="content">
+            <div class="two-columns">
+                <div class="column">
+                    <h3>Principe de l'algorithme</h3>
+                    <ol style="list-style: decimal; padding-left: 20px;">
+                        <li style="padding-left: 5px;">Initialiser avec tous les caracteres uniques</li>
+                        <li style="padding-left: 5px;">Compter les paires de tokens adjacentes</li>
+                        <li style="padding-left: 5px;">Fusionner la paire la plus frequente</li>
+                        <li style="padding-left: 5px;">Repeter jusqu'a la taille voulue</li>
+                    </ol>
+                    <div class="box" style="margin-top: 15px;">
+                        <h4>Exemple de fusion</h4>
+                        <div class="diagram-h" style="justify-content: flex-start; gap: 10px;">
+                            <span class="code">['b','o','n','j','o','u','r']</span>
+                            <span class="d-arrow d-arrow-right"></span>
+                            <span class="code">['bon','j','our']</span>
+                            <span class="d-arrow d-arrow-right"></span>
+                            <span class="code">['bonjour']</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="column">
+                    <h3>Notre implementation</h3>
+                    <table>
+                        <tr><th>Parametre</th><th>Valeur</th></tr>
+                        <tr><td>Vocabulaire initial</td><td>86 caracteres</td></tr>
+                        <tr><td>Fusions apprises</td><td>7,914</td></tr>
+                        <tr><td>Vocabulaire final</td><td>8,000 tokens</td></tr>
+                    </table>
+                    <div class="box green" style="margin-top: 15px;">
+                        <h4>Avantages du BPE</h4>
+                        <ul>
+                            <li>Gere les mots rares et inconnus</li>
+                            <li>Equilibre caracteres et mots</li>
+                            <li>Compression efficace</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">9 / 17</div>
+    </div>
+
+    <!-- Slide 10: Training Data -->
+    <div class="slide">
+        <h2>Donnees d'Entrainement</h2>
+        <div class="content">
+            <div class="two-columns">
+                <div class="column">
+                    <h3>Corpus Litteraire Francais</h3>
+                    <table>
+                        <tr><th>Livre</th><th>Auteur</th><th>Caracteres</th></tr>
+                        <tr><td>Les Miserables</td><td>Victor Hugo</td><td>3.3M</td></tr>
+                        <tr><td>Le Comte de Monte Cristo</td><td>A. Dumas</td><td>764K</td></tr>
+                        <tr><td>Vingt mille lieues</td><td>Jules Verne</td><td>919K</td></tr>
+                    </table>
+                    <p style="margin-top: 10px; font-size: 0.85em; color: rgba(255,255,255,0.6);">Source: Project Gutenberg (domaine public)</p>
+                </div>
+                <div class="column">
+                    <h3>Statistiques</h3>
+                    <div class="stats-grid" style="grid-template-columns: 1fr 1fr;">
+                        <div class="stat-item">
+                            <div class="number">4.86M</div>
+                            <div class="label">Caracteres</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="number">1.22M</div>
+                            <div class="label">Tokens BPE</div>
+                        </div>
+                    </div>
+                    <div class="box" style="margin-top: 15px;">
+                        <h4>Preprocessing</h4>
+                        <ul>
+                            <li>Suppression headers Gutenberg</li>
+                            <li>Normalisation des espaces</li>
+                            <li>Encodage UTF-8</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">10 / 17</div>
+    </div>
+
+    <!-- Slide 11: Training Process -->
+    <div class="slide">
+        <h2>Processus d'Entrainement</h2>
+        <div class="content">
+            <div class="two-columns">
+                <div class="column">
+                    <h3>Hyperparametres</h3>
+                    <table>
+                        <tr><th>Parametre</th><th>Valeur</th></tr>
+                        <tr><td>Optimizer</td><td>AdamW</td></tr>
+                        <tr><td>Learning rate</td><td>3×10⁻⁴</td></tr>
+                        <tr><td>Batch size</td><td>64</td></tr>
+                        <tr><td>Iterations</td><td>10,000</td></tr>
+                        <tr><td>Block size</td><td>256</td></tr>
+                        <tr><td>GPU</td><td>Tesla T4 (Kaggle)</td></tr>
+                        <tr><td>Duree</td><td><span class="highlight">~3h</span></td></tr>
+                    </table>
+                    <div class="box" style="margin-top: 10px;">
+                        <h4>Fonction de perte (Cross-Entropy)</h4>
+                        <div class="formula"><em>L</em> = −∑<sub>i</sub> y<sub>i</sub> log(ŷ<sub>i</sub>)</div>
+                    </div>
+                </div>
+                <div class="column">
+                    <div class="graph" style="height: 160px;">
+                        <div class="graph-title">Courbe de Loss (Train vs Validation)</div>
+                        <svg viewBox="0 0 280 130">
+                            <!-- Grid -->
+                            <line x1="30" y1="10" x2="30" y2="100" class="graph-axis"/>
+                            <line x1="30" y1="100" x2="270" y2="100" class="graph-axis"/>
+                            <!-- Train Loss curve (blue) - descends sharply -->
+                            <path d="M35,15 Q50,25 70,40 T100,55 T130,68 T160,78 T190,85 T220,90 T250,93 T265,95" class="graph-line" fill="none"/>
+                            <!-- Val Loss curve (green) - descends then rises -->
+                            <path d="M35,18 Q50,30 70,42 T100,52 T130,48 T160,55 T190,62 T220,70 T250,78 T265,82" class="graph-line green" fill="none"/>
+                            <!-- Labels -->
+                            <text x="5" y="20" class="graph-label">9.0</text>
+                            <text x="5" y="50" class="graph-label">5.0</text>
+                            <text x="5" y="80" class="graph-label">1.0</text>
+                            <text x="35" y="115" class="graph-label">0</text>
+                            <text x="140" y="115" class="graph-label">5000</text>
+                            <text x="250" y="115" class="graph-label">10000</text>
+                            <!-- Legend -->
+                            <line x1="180" y1="8" x2="200" y2="8" stroke="#58a6ff" stroke-width="2"/>
+                            <text x="205" y="11" class="graph-label">Train</text>
+                            <line x1="230" y1="8" x2="250" y2="8" stroke="#3fb950" stroke-width="2"/>
+                            <text x="255" y="11" class="graph-label">Val</text>
+                        </svg>
+                    </div>
+                    <div class="stats-grid" style="grid-template-columns: 1fr 1fr; margin-top: 8px;">
+                        <div class="stat-item" style="padding: 8px;">
+                            <div class="number" style="font-size: 1.3em;">9.04 → 1.08</div>
+                            <div class="label">Train Loss</div>
+                        </div>
+                        <div class="stat-item" style="padding: 8px;">
+                            <div class="number" style="font-size: 1.3em; color: #3fb950;">4.28</div>
+                            <div class="label">Best Val Loss</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">11 / 17</div>
+    </div>
+
+    <!-- Slide 12: Decoding Strategies -->
+    <div class="slide">
+        <h2>Strategies de Decodage</h2>
+        <div class="content">
+            <div class="three-columns">
+                <div class="card">
+                    <h4>Greedy Decoding</h4>
+                    <p>Choisit toujours le token avec la probabilite maximale.</p>
+                    <div class="formula" style="font-size: 0.8em;"><em>x</em><sub>t</sub> = argmax P(<em>x</em>|<em>x</em><sub>&lt;t</sub>)</div>
+                    <div style="margin-top: 10px;">
+                        <p style="color: #3fb950; font-size: 0.85em;">+ Deterministe</p>
+                        <p style="color: #3fb950; font-size: 0.85em;">+ Rapide</p>
+                        <p style="color: #f85149; font-size: 0.85em;">- Repetitif</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <h4>Top-K Sampling</h4>
+                    <p>Echantillonne parmi les K tokens les plus probables.</p>
+                    <div class="formula" style="font-size: 0.8em;"><em>x</em> ~ P(<em>x</em> | <em>x</em> ∈ V<sub>k</sub>)</div>
+                    <div style="margin-top: 10px;">
+                        <p style="color: #3fb950; font-size: 0.85em;">+ Plus de variete</p>
+                        <p style="color: #3fb950; font-size: 0.85em;">+ Controle simple</p>
+                        <p style="color: #f85149; font-size: 0.85em;">- K fixe</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <h4>Top-P (Nucleus)</h4>
+                    <p>Echantillonne jusqu'a une probabilite cumulee P.</p>
+                    <div class="formula" style="font-size: 0.8em;">∑<sub>x∈V<sub>p</sub></sub> P(<em>x</em>) ≤ <em>p</em></div>
+                    <div style="margin-top: 10px;">
+                        <p style="color: #3fb950; font-size: 0.85em;">+ Adaptatif</p>
+                        <p style="color: #3fb950; font-size: 0.85em;">+ Meilleure qualite</p>
+                        <p style="color: #3fb950; font-size: 0.85em;">+ Standard actuel</p>
+                    </div>
+                </div>
+            </div>
+            <div class="box" style="margin-top: 15px;">
+                <h4>Temperature & Repetition Penalty</h4>
+                <div class="two-columns" style="gap: 20px;">
+                    <p><strong>Temperature:</strong> Controle la "creativite". T↑ = plus aleatoire, T↓ = plus deterministe</p>
+                    <p><strong>Repetition Penalty:</strong> Reduit la probabilite des tokens deja generes pour eviter les boucles</p>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">12 / 17</div>
+    </div>
+
+    <!-- Slide 13: Decoding Comparison -->
+    <div class="slide">
+        <h2>Comparaison des Strategies</h2>
+        <div class="content">
+            <h3>Exemple: "hello sister" (Resultats reels)</h3>
+            <div class="comparison" style="margin-top: 15px;">
+                <div class="comparison-item medium">
+                    <h4 style="color: #d29922;">Greedy</h4>
+                    <p style="font-size: 0.8em;">"...she had been a woman named Fantine; but her mother had been dead for her child. she had never been pretty; she had never been pretty..."</p>
+                    <p style="font-size: 0.75em; color: rgba(255,255,255,0.5); margin-top: 10px;">Repetition frequente</p>
+                </div>
+                <div class="comparison-item good">
+                    <h4 style="color: #3fb950;">Top-K (K=50)</h4>
+                    <p style="font-size: 0.8em;">"...simplice had her father in the world which she had become mother. she went and came out to saint..."</p>
+                    <p style="font-size: 0.75em; color: rgba(255,255,255,0.5); margin-top: 10px;">Plus de variete</p>
+                </div>
+                <div class="comparison-item good">
+                    <h4 style="color: #3fb950;">Top-P (P=0.92)</h4>
+                    <p style="font-size: 0.8em;">"...the only person, and consequently have been robbed by three years before; such a man whose air had been..."</p>
+                    <p style="font-size: 0.75em; color: rgba(255,255,255,0.5); margin-top: 10px;">Texte varie et creatif</p>
+                </div>
+            </div>
+            <div class="box" style="margin-top: 15px;">
+                <h4>Observations</h4>
+                <ul>
+                    <li>Le modele genere du texte inspire des <span class="highlight">Miserables</span> (Fantine, Cosette, M. Madeleine)</li>
+                    <li><strong>Top-P (0.9)</strong> + <strong>Temperature (0.8)</strong> + <strong>Repetition Penalty (1.2)</strong> = meilleurs resultats</li>
+                    <li>Greedy montre clairement les repetitions ("she had never been pretty")</li>
+                </ul>
+            </div>
+        </div>
+        <div class="slide-number">13 / 17</div>
+    </div>
+
+    <!-- Slide 14: Code Structure -->
+    <div class="slide">
+        <h2>Structure du Code</h2>
+        <div class="content">
+            <div class="two-columns">
+                <div class="column">
+                    <h3>Organisation des fichiers</h3>
+                    <div class="code-block">
+demo_gpt/
+├── backend/
+│   ├── <span class="function">model.py</span>      <span class="comment"># GPT architecture</span>
+│   ├── <span class="function">tokenizer.py</span>  <span class="comment"># BPE tokenizer</span>
+│   ├── <span class="function">train.py</span>      <span class="comment"># Training script</span>
+│   ├── <span class="function">app.py</span>        <span class="comment"># Flask API</span>
+│   └── checkpoints/  <span class="comment"># Saved models</span>
+├── frontend/
+│   ├── index.html
+│   ├── css/style.css
+│   └── js/script.js
+└── package.json
+                    </div>
+                </div>
+                <div class="column">
+                    <h3>Classes principales</h3>
+                    <div class="box">
+                        <h4>model.py</h4>
+                        <ul style="font-size: 0.85em;">
+                            <li><span class="code">GPTConfig</span> - Configuration</li>
+                            <li><span class="code">CausalSelfAttention</span> - Attention</li>
+                            <li><span class="code">MLP</span> - Feed-forward</li>
+                            <li><span class="code">TransformerBlock</span> - Un bloc</li>
+                            <li><span class="code">GPT</span> - Modele complet</li>
+                        </ul>
+                    </div>
+                    <div class="box">
+                        <h4>tokenizer.py</h4>
+                        <ul style="font-size: 0.85em;">
+                            <li><span class="code">BPETokenizer</span> - Tokenizer BPE</li>
+                            <li><span class="code">CharTokenizer</span> - Tokenizer caractere</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">14 / 17</div>
+    </div>
+
+    <!-- Slide 15: Demo -->
+    <div class="slide">
+        <h2>Demonstration - Guide de Demarrage</h2>
+        <div class="content">
+            <div class="two-columns">
+                <div class="column">
+                    <div class="box warning" style="margin-bottom: 10px;">
+                        <h4 style="color: #f0883e;">Prerequis (une seule fois)</h4>
+                        <ol style="font-size: 0.85em; padding-left: 20px;">
+                            <li>Installer <strong>Python 3.8+</strong></li>
+                            <li>Ouvrir un terminal et executer:
+                                <div class="code-block" style="font-size: 0.8em; margin: 5px 0;">pip install torch flask flask-cors</div>
+                            </li>
+                        </ol>
+                    </div>
+                    <div class="box green">
+                        <h4 style="color: #3fb950;">Demarrage (3 etapes)</h4>
+                        <ol style="font-size: 0.9em; padding-left: 20px;">
+                            <li><strong>Extraire</strong> le fichier ZIP</li>
+                            <li><strong>Ouvrir</strong> le dossier <span class="code">demo_gpt</span></li>
+                            <li><strong>Double-cliquer</strong> sur <span class="code" style="color: #3fb950;">demarrer.bat</span></li>
+                        </ol>
+                        <p style="margin-top: 10px; font-size: 0.85em; color: #3fb950;">L'interface s'ouvre automatiquement!</p>
+                    </div>
+                </div>
+                <div class="column">
+                    <div class="box">
+                        <h4>Verification (dans le terminal)</h4>
+                        <div class="code-block" style="font-size: 0.75em;">
+Modele charge avec succes! (Device: cpu)
+  - Parametres: 13.82M
+  - Vocabulaire: 8000
+  - Block size: 256
+* Running on http://0.0.0.0:5000
+                        </div>
+                    </div>
+                    <div class="box" style="margin-top: 10px;">
+                        <h4>Utilisation</h4>
+                        <ol style="font-size: 0.85em; padding-left: 20px;">
+                            <li>Entrer un texte (prompt)</li>
+                            <li>Choisir: Greedy / Top-K / Top-P</li>
+                            <li>Ajuster Temperature</li>
+                            <li>Cliquer <strong>"Generer"</strong></li>
+                        </ol>
+                    </div>
+                    <div class="box warning" style="margin-top: 10px;">
+                        <h4 style="font-size: 0.85em;">En cas d'erreur port 5000</h4>
+                        <p style="font-size: 0.75em;">Fermer les autres applications ou redemarrer l'ordinateur</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">15 / 17</div>
+    </div>
+
+    <!-- Slide 16: Results -->
+    <div class="slide">
+        <h2>Resultats et Limitations</h2>
+        <div class="content">
+            <div class="two-columns">
+                <div class="column">
+                    <h3 style="color: #3fb950;">Points Positifs</h3>
+                    <div class="box green">
+                        <ul>
+                            <li>Modele <span class="highlight">100% from scratch</span></li>
+                            <li>Generation de texte coherent</li>
+                            <li>Respect du style litteraire francais</li>
+                            <li>3 strategies de decodage fonctionnelles</li>
+                            <li>Interface web interactive</li>
+                            <li>Entraine sur GPU (Kaggle T4)</li>
+                            <li>13.82M parametres</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="column">
+                    <h3 style="color: #f85149;">Limitations</h3>
+                    <div class="box warning">
+                        <ul>
+                            <li>Modele petit vs GPT-3 (175B)</li>
+                            <li>Corpus litteraire seulement</li>
+                            <li>Overfitting apres iter 2000</li>
+                            <li>Pas de fine-tuning/RLHF</li>
+                            <li>Genere parfois en anglais</li>
+                            <li>Contexte limite (256 tokens)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="box" style="margin-top: 15px;">
+                <h4>Resultats de l'entrainement</h4>
+                <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr); margin-top: 10px;">
+                    <div class="stat-item" style="padding: 10px;">
+                        <div class="number" style="font-size: 1.2em;">10,000</div>
+                        <div class="label">Iterations</div>
+                    </div>
+                    <div class="stat-item" style="padding: 10px;">
+                        <div class="number" style="font-size: 1.2em;">3h</div>
+                        <div class="label">Duree</div>
+                    </div>
+                    <div class="stat-item" style="padding: 10px;">
+                        <div class="number" style="font-size: 1.2em;">4.28</div>
+                        <div class="label">Best Val Loss</div>
+                    </div>
+                    <div class="stat-item" style="padding: 10px;">
+                        <div class="number" style="font-size: 1.2em;">1.08</div>
+                        <div class="label">Final Train Loss</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="slide-number">16 / 17</div>
+    </div>
+
+    <!-- Slide 17: Conclusion -->
+    <div class="slide">
+        <h2>Conclusion</h2>
+        <div class="content">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="number" style="font-size: 1.3em;">13.82M</div>
+                    <div class="label">Parametres</div>
+                </div>
+                <div class="stat-item">
+                    <div class="number" style="font-size: 1.3em;">3h</div>
+                    <div class="label">Entrainement GPU</div>
+                </div>
+                <div class="stat-item">
+                    <div class="number" style="font-size: 1.3em;">100%</div>
+                    <div class="label">From Scratch</div>
+                </div>
+            </div>
+            <div class="box" style="margin-top: 15px;">
+                <h4>Ce que nous avons appris</h4>
+                <ul>
+                    <li>Comprehension approfondie de l'<span class="highlight">architecture Transformer</span></li>
+                    <li>Implementation du mecanisme d'<span class="highlight">attention causale</span></li>
+                    <li>Maitrise des <span class="highlight">strategies de decodage</span> (Greedy, Top-K, Top-P)</li>
+                    <li>Creation d'un <span class="highlight">tokenizer BPE</span> from scratch</li>
+                    <li>Entrainement sur <span class="highlight">GPU cloud</span> (Kaggle)</li>
+                </ul>
+            </div>
+            <div class="box green" style="margin-top: 10px;">
+                <h4>Technologies utilisees</h4>
+                <div class="diagram-h" style="justify-content: center; gap: 15px; margin-top: 10px;">
+                    <span class="code">Python</span>
+                    <span class="code">PyTorch</span>
+                    <span class="code">Flask</span>
+                    <span class="code">Kaggle GPU</span>
+                    <span class="code">HTML/CSS/JS</span>
+                </div>
+            </div>
+            <p style="text-align: center; margin-top: 15px; font-size: 1.2em; color: #58a6ff;">Merci pour votre attention !</p>
+        </div>
+        <div class="slide-number">17 / 17</div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-buttons">
+        <button class="nav-btn" onclick="prevSlide()">← Precedent</button>
+        <button class="nav-btn" onclick="nextSlide()">Suivant →</button>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const progress = document.getElementById('progress');
+
+        function updateProgress() {
+            const percent = ((currentSlide + 1) / totalSlides) * 100;
+            progress.style.width = percent + '%';
+        }
+
+        function showSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (n + totalSlides) % totalSlides;
+            slides[currentSlide].classList.add('active');
+            updateProgress();
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function prevSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'Backspace') {
+                e.preventDefault();
+                prevSlide();
+            } else if (e.key === 'Home') {
+                showSlide(0);
+            } else if (e.key === 'End') {
+                showSlide(totalSlides - 1);
+            }
+        });
+
+        // Initialize
+        updateProgress();
+    </script>
+</body>
+</html>
